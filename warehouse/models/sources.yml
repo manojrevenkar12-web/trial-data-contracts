@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Deliveries that passed their data contract (or, in today's pipeline, every delivery), as loaded.
+    schema: "{{ 'RAW' if target.type == 'snowflake' else 'main' }}"
+    tables:
+      - name: raw_irt
+        description: IRT randomisations, contract irt_randomisations v1
+        columns:
+          - {name: SUBJID, description: "Pseudonymised participant key on the platform (HMAC-SHA256)"}
+      - name: raw_edc
+        description: EDC participant status records, contract edc_subjects v1
+      - name: raw_ctms
+        description: CTMS site snapshots, contract ctms_sites v1
+      - name: protocol_in_force
+        description: The protocol fields in force per study (extracted from versioned documents on the platform)

@@ -1,0 +1,38 @@
+/* trial-data-contracts console tokens. A cool specimen-label surface with dark slate ink, set in Hanken Grotesk.
+   One colour per design, always paired with a shape (validated with the dataviz palette checker, light mode:
+   platform #0072B2 circle, today #A35A00 triangle, model alone #7B3F9E square). Pass and fail are status colours
+   with an icon, never a series colour. */
+:root {
+  --paper: #f3f4f6;
+  --card: #ffffff;
+  --ink: #161b26;
+  --ink-soft: #434b5a;
+  --ink-faint: #687082;
+  --rule: #d9dde3;
+  --band: #e6e9ee;
+  --focus: #0072b2;
+
+  --platform: #0072b2;
+  --today: #a35a00;
+  --model: #7b3f9e;
+  --pass: #146b3a;
+  --fail: #a8261e;
+
+  --type: "Hanken Grotesk", system-ui, sans-serif;
+
+  --step--1: 0.875rem; --step-0: 1.0625rem; --step-1: 1.3rem; --step-2: 1.75rem; --step-3: 2.4rem;
+  --step-4: clamp(2.4rem, 5vw, 4.2rem);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --radius: 6px; --radius-chip: 999px; --measure: 68ch;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0; font-family: var(--type); font-size: var(--step-0); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { line-height: 1.06; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+p { margin: 0; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

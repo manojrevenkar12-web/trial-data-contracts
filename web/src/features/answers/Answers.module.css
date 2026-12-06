@@ -1,0 +1,12 @@
+.table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); font-size: var(--step--1); }
+.table th, .table td { padding: var(--s3); border-bottom: 1px solid var(--rule); text-align: left; }
+.table thead th { color: var(--ink-faint); font-weight: 600; }
+.h { display: inline-flex; gap: var(--s2); align-items: center; }
+.table th[scope="row"] { font-weight: 600; }
+.cell { display: grid; grid-template-columns: 1fr 3rem; gap: var(--s3); align-items: center; }
+.cell .num { text-align: right; }
+.track { height: 8px; background: var(--paper); border-radius: 2px; overflow: hidden; }
+.fill { display: block; height: 100%; }
+.fill[data-design="platform"] { background: var(--platform); }
+.fill[data-design="nightly_etl"] { background: var(--today); }
+.fill[data-design="llm_alone"] { background: var(--model); }

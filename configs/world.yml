@@ -1,0 +1,49 @@
+# The simulated trial network. Everything the pipeline sees is generated from this file and a seed;
+# the generator also keeps the truth (what really happened), which is how every design is scored.
+days: 210                 # study days covered by one sample
+run_every_days: 7         # the pipeline and the early-warning agent run weekly
+recent_window_days: 28    # enrolment rate = randomisations in the last 28 days
+
+countries: [FR, DE, ES, PL, US, JP]
+
+studies:                  # phase 3 programmes; targets and last-patient-in (LPI) days are from protocol v1
+  - {id: AD301, indication: atopic dermatitis, target: 720, sites: 56, lpi_day: 230, min_age: 12, max_age: 75}
+  - {id: MS302, indication: relapsing multiple sclerosis, target: 900, sites: 70, lpi_day: 250, min_age: 18, max_age: 55}
+  - {id: AS303, indication: severe asthma, target: 600, sites: 48, lpi_day: 215, min_age: 12, max_age: 80}
+  - {id: CO304, indication: COPD with type 2 inflammation, target: 840, sites: 64, lpi_day: 245, min_age: 40, max_age: 85}
+  - {id: UC305, indication: ulcerative colitis, target: 480, sites: 40, lpi_day: 225, min_age: 18, max_age: 75}
+  - {id: CS306, indication: chronic spontaneous urticaria, target: 540, sites: 44, lpi_day: 220, min_age: 12, max_age: 80}
+
+sites:
+  activation_spread_days: 70      # sites open over the first ten weeks
+  screen_days: [14, 28]           # consent to randomisation or screen failure
+  screen_fail: [0.18, 0.40]       # per-site screen-failure probability range
+  speed_sigma: 0.55               # log-normal spread of site screening speed
+  study_speed_sigma: 0.22         # some programmes run fast, some slow: this decides which are really at risk
+  slowdown: {share_sites: 0.12, from_day: [60, 150], factor: 0.15}   # sites that stall mid-study (truth for site alerts)
+
+feeds:
+  irt_lag_days: [0, 1]            # randomisation system: near real time; it is the system of record for counts
+  edc_lag_days: [1, 9]            # data entry lag at sites for the EDC subject feed
+  ctms_every_days: 7              # site master data snapshots
+  comment_share: 0.06             # share of EDC records with a free-text comment
+
+# Incidents the feeds suffer. Development incidents are the ones the platform was built against;
+# held-out incidents are new kinds, never seen while building, run once.
+incidents:
+  dev:
+    - {kind: late_feed, feed: irt, country: PL, start: 63, days: 21, delay: 18}
+    - {kind: duplicate_resend, feed: irt, country: US, day: 98, lookback: 14}
+    - {kind: date_format, feed: irt, country: ES, start: 120, format: dmy}
+    - {kind: site_code_remap, country: DE, day: 84}
+    - {kind: phi_free_text, country: FR, start: 40, style: plain}
+    - {kind: protocol_amendment, study: MS302, day: 105, target: 1020, lpi_shift: 21, phrasing: standard}
+    - {kind: protocol_amendment, study: UC305, day: 140, target: 420, lpi_shift: 0, phrasing: standard}
+  heldout:
+    - {kind: late_feed, feed: irt, country: JP, start: 77, days: 28, delay: 24}
+    - {kind: column_rename, feed: irt, country: FR, start: 112, column: RANDDT, to: RAND_DATE}
+    - {kind: new_country, country: BR, day: 70, sites_per_study: 4, code_style: dashed}
+    - {kind: phi_free_text, country: ES, start: 56, style: shorthand}
+    - {kind: protocol_amendment, study: CO304, day: 98, target: 960, lpi_shift: 28, phrasing: narrative}
+    - {kind: duplicate_resend, feed: irt, country: DE, day: 133, lookback: 21}
+    - {kind: date_format, feed: irt, country: US, start: 150, format: dmy}

@@ -1,0 +1,145 @@
+# Pre-registered claims, written after the development run and before the held-out run.
+# Each reads a number from the report by dotted path; "ratio_to" divides it by another number first.
+# Means are over the five samples; "hi"/"lo" are the ends of a 95% t-interval over those samples.
+checks:
+  # --- the agent's decisions
+  - id: few_wrong_study_alerts
+    owner: agent
+    claim: The agent makes at most 3 wrong study at-risk calls a sample (of 108 study-weeks)
+    metric: designs.platform.wrong_alerts.mean
+    op: le
+    value: 3
+  - id: fewer_wrong_alerts_than_today
+    owner: agent
+    claim: It makes fewer wrong study alerts than today's nightly ETL (whole interval below zero)
+    metric: paired.wrong_alerts_vs_nightly_etl.hi
+    op: lt
+    value: 0
+  - id: fewer_wrong_alerts_than_model_alone
+    owner: agent
+    claim: It makes fewer wrong study alerts than a model reading the raw files
+    metric: paired.wrong_alerts_vs_llm_alone.hi
+    op: lt
+    value: 0
+  - id: site_alerts_halved
+    owner: agent
+    claim: It raises at most half as many false stalled-site alerts as today
+    metric: designs.platform.false_site_alerts.mean
+    ratio_to: designs.nightly_etl.false_site_alerts.mean
+    op: le
+    value: 0.5
+  - id: counts_close
+    owner: data
+    claim: Study randomisation counts are within 3% of the truth on average
+    metric: designs.platform.count_error_pct.mean
+    op: le
+    value: 0.03
+  - id: worst_week_bounded
+    owner: data
+    claim: No study-week is off by more than 20% (studies with at least 20 randomised)
+    metric: designs.platform.count_error_max_pct.mean
+    op: le
+    value: 0.2
+  - id: current_protocol
+    owner: data
+    claim: Alerts run on a superseded protocol for at most 14 study-days a sample
+    metric: designs.platform.wrong_protocol_days.mean
+    op: le
+    value: 14
+
+  # --- finding problems
+  - id: every_problem_found
+    owner: observability
+    claim: Every feed problem is found, in every sample
+    metric: designs.platform.defects_undetected.hi
+    op: le
+    value: 0
+  - id: found_within_a_week
+    owner: observability
+    claim: Feed problems are found within 7 days on average
+    metric: designs.platform.days_to_detect.mean
+    op: le
+    value: 7
+  - id: found_two_weeks_sooner
+    owner: observability
+    claim: Problems are found at least two weeks sooner than by today's monthly reconciliation
+    metric: paired.days_to_detect_vs_nightly_etl.hi
+    op: lt
+    value: -14
+
+  # --- privacy
+  - id: no_birth_dates
+    owner: privacy
+    claim: No full birth date reaches the AI layer, in any sample
+    metric: designs.platform.dob_exposed.hi
+    op: le
+    value: 0
+  - id: free_text_tenth
+    owner: privacy
+    claim: Identifiers typed into comments reach the AI layer less than a tenth as often as today
+    metric: designs.platform.free_text_exposed.mean
+    ratio_to: designs.nightly_etl.free_text_exposed.mean
+    op: le
+    value: 0.1
+  - id: model_alone_sees_identifiers
+    owner: privacy
+    claim: A model reading the raw files sees more than 1,000 participants' birth dates a sample
+    metric: designs.llm_alone.dob_exposed.mean
+    op: gt
+    value: 1000
+
+  # --- answers and narratives
+  - id: answers_right
+    owner: agent
+    claim: At least 88% of study-team questions are answered right
+    metric: designs.platform.answer_accuracy.mean
+    op: ge
+    value: 0.88
+  - id: answers_beat_model_alone
+    owner: agent
+    claim: It answers at least 10 points more questions right than a model reading the raw files
+    metric: paired.answer_accuracy_vs_llm_alone.lo
+    op: gt
+    value: 0.10
+  - id: no_invented_numbers
+    owner: agent
+    claim: No alert narrative with a number outside its payload reaches a reader
+    metric: designs.platform.ungrounded_shown.hi
+    op: le
+    value: 0
+
+  # --- what each part buys
+  - id: contracts_matter
+    owner: data
+    claim: Turning the data contracts off raises wrong study alerts (whole interval above zero)
+    metric: paired.platform_no_contracts.wrong_alerts.lo
+    op: gt
+    value: 0
+  - id: versions_matter
+    owner: data
+    claim: Taking targets from the planning sheet instead of versioned protocols adds study-days on a superseded protocol
+    metric: paired.platform_no_doc_versions.wrong_protocol_days.lo
+    op: gt
+    value: 0
+  - id: grounding_matters
+    owner: agent
+    claim: Without the grounding check, narratives with invented numbers reach readers
+    metric: designs.platform_no_grounding.ungrounded_shown.mean
+    op: gt
+    value: 0
+
+  # --- cost
+  - id: incremental_scans_less
+    owner: platform
+    claim: Incremental models read at most a fifth of the rows a full refresh reads
+    metric: designs.platform.rows_scanned.mean
+    ratio_to: designs.platform_full_refresh.rows_scanned.mean
+    op: le
+    value: 0.2
+  - id: cost_tenth
+    owner: platform
+    claim: The modelled running cost is at most a tenth of today's
+    metric: designs.platform.cost_eur.mean
+    ratio_to: designs.nightly_etl.cost_eur.mean
+    op: le
+    value: 0.1

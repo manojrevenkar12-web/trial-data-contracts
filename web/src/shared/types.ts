@@ -1,0 +1,20 @@
+export type CI = { mean: number | null; lo: number | null; hi: number | null; n: number };
+export type Stats = Record<string, CI>;
+export type Split = { split: string; seeds: number[]; designs: Record<string, Stats>; paired: Record<string, CI> };
+export type Claim = { id: string; owner: string; claim: string; value: number | null; against: number | null; passed: boolean };
+export type Found = { days: number | null; missed: number };
+export type DetectRow = { kind: string; label: string; where: string; start: number; nightly_etl: Found; llm_alone: Found; platform: Found };
+export type Report = {
+  primary: "dev" | "heldout";
+  dev: Split;
+  heldout: Split | null;
+  claims: Claim[];
+  names: Record<string, string>;
+  what: Record<string, string>;
+  incidents: Record<string, string>;
+  kinds: Record<string, string>;
+  detect: { dev: DetectRow[]; heldout?: DetectRow[] };
+};
+export const DESIGNS = ["platform", "nightly_etl", "llm_alone"] as const;
+export type Design = (typeof DESIGNS)[number];
+export const SHORT: Record<Design, string> = { platform: "Platform", nightly_etl: "Today", llm_alone: "Model alone" };

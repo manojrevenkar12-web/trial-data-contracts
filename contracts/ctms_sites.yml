@@ -1,0 +1,16 @@
+# Data contract: site master data from the CTMS (clinical trial management system), sent as weekly snapshots.
+# PREV_SITEID carries the old code when a site is renamed, so history can be joined to one stable key.
+id: ctms_sites
+version: 1.0.0
+feed: ctms
+owner: Clinical operations
+grain: one row per site per snapshot
+primary_key: [STUDYID, SITEID]
+on_violation: quarantine_file
+columns:
+  STUDYID:     {type: string, required: true, enum_from: studies}
+  SITEID:      {type: string, required: true, pattern: '^[A-Z]{2,3}[0-9]{3}$'}
+  COUNTRY:     {type: string, required: true, pattern: '^[A-Z]{2}$'}
+  SITESTAT:    {type: string, required: true, enum: [PLANNED, ACTIVE]}
+  ACTDT:       {type: date, required: false, format: '%Y-%m-%d'}
+  PREV_SITEID: {type: string, required: false, pattern: '^[A-Z]{2,3}[0-9]{3}$'}

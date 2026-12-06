@@ -1,0 +1,18 @@
+.page { max-width: 1180px; margin: 0 auto; padding: 0 var(--s5) var(--s8); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s5); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.brand { font-weight: 800; letter-spacing: -0.01em; }
+.top nav { display: flex; gap: var(--s5); flex-wrap: wrap; font-size: var(--step--1); }
+.top a { color: var(--ink-soft); text-decoration: none; }
+.top a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.hero { display: grid; gap: var(--s6); padding: var(--s8) 0 var(--s7); }
+.heroText { display: grid; gap: var(--s5); max-width: 62rem; }
+.hero h1 { font-size: var(--step-4); max-width: 20ch; }
+.lede { font-size: var(--step-1); line-height: 1.5; color: var(--ink-soft); max-width: var(--measure); }
+.lede b { color: var(--ink); }
+.split { display: inline-flex; gap: var(--s1); background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius-chip); padding: 3px; justify-self: start; }
+.split button { border: 0; background: transparent; padding: var(--s1) var(--s4); border-radius: var(--radius-chip); cursor: pointer; color: var(--ink-soft); font-size: var(--step--1); }
+.split .on { background: var(--ink); color: var(--card); }
+.section { display: grid; gap: var(--s5); padding: var(--s7) 0; border-top: 1px solid var(--rule); }
+.section h2 { font-size: var(--step-2); }
+.lead { color: var(--ink-soft); max-width: var(--measure); }
+.foot { border-top: 1px solid var(--rule); padding-top: var(--s5); color: var(--ink-faint); font-size: var(--step--1); max-width: var(--measure); }

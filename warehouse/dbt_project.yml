@@ -1,0 +1,21 @@
+name: trial_data_contracts
+version: "1.0.0"
+config-version: 2
+profile: trial_data_contracts
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+# The same switches the lab flips per design. Defaults are the platform's.
+vars:
+  as_of: "2026-08-03"
+  recent_window_days: 28
+  dedup: true
+  site_map: true
+  lenient_dates: false
+
+models:
+  trial_data_contracts:
+    staging: {+materialized: view, +schema: staging}
+    intermediate: {+materialized: view, +schema: staging}
+    marts: {+materialized: table, +schema: marts}

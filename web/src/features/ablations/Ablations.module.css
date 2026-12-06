@@ -1,0 +1,8 @@
+.scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); }
+.table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+.table th, .table td { padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+.table thead th { color: var(--ink-faint); font-weight: 600; vertical-align: bottom; white-space: normal; min-width: 7rem; }
+.table th[scope="row"], .table thead th:first-child { text-align: left; font-weight: 600; min-width: 16rem; white-space: normal; }
+.table td { color: var(--ink-faint); }
+.table td[data-worse] { color: var(--fail); font-weight: 600; }
+.table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }

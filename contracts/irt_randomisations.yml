@@ -1,0 +1,15 @@
+# Data contract: randomisations from the IRT (interactive response technology) vendor.
+# The IRT is the system of record for who was randomised and when.
+id: irt_randomisations
+version: 1.0.0
+feed: irt
+owner: IRT vendor operations
+grain: one row per randomised participant
+primary_key: [STUDYID, SUBJID]
+on_violation: quarantine_file     # deliveries are atomic: a file that breaks the contract is held back whole
+columns:
+  STUDYID: {type: string, required: true, enum_from: studies}
+  SITEID:  {type: string, required: true, pattern: '^[A-Z]{2,3}[0-9]{3}$'}
+  SUBJID:  {type: string, required: true, pattern: '^[A-Z]{2}[0-9]{3}-[0-9]{5}$'}
+  RANDDT:  {type: date, required: true, format: '%Y-%m-%d'}
+  ARM:     {type: string, required: true, enum: [A, B]}

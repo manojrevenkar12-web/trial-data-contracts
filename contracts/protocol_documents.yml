@@ -1,0 +1,15 @@
+# Data contract: fields extracted from protocol documents and amendments.
+# The text is chunked into the vector index; these fields feed the early-warning agent and must parse.
+id: protocol_documents
+version: 1.0.0
+feed: protocol
+owner: Clinical study team
+grain: one row per protocol version
+primary_key: [STUDYID, VERSION]
+on_violation: keep_previous_version   # an amendment whose fields do not parse leaves the last good version in force
+columns:
+  STUDYID:   {type: string, required: true, enum_from: studies}
+  VERSION:   {type: integer, required: true}
+  TARGET_N:  {type: integer, required: true, min: 50, max: 5000}
+  LPI_DAY:   {type: integer, required: true, min: 1, max: 2000}
+  MIN_AGE:   {type: integer, required: true, min: 0, max: 100}

@@ -1,0 +1,31 @@
+.fig { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s5) var(--s5) var(--s4); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s5); font-size: var(--step--1); color: var(--ink-soft); margin-bottom: var(--s4); }
+.legend span { display: inline-flex; align-items: center; gap: var(--s2); }
+.bandKey { display: inline-block; width: 22px; height: 8px; background: var(--band); border-radius: 2px; }
+.head, .row { display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(220px, 2.4fr) repeat(3, 7.5rem); column-gap: var(--s4); align-items: center; }
+.head { font-size: var(--step--1); color: var(--ink-faint); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+.axis { position: relative; height: 1.4em; }
+.axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.axis span:first-child { transform: none; }
+.axis span:last-child { transform: translateX(-100%); }
+.colHead { text-align: right; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.label { display: grid; line-height: 1.3; }
+.label b { font-weight: 600; font-size: var(--step--1); }
+.label span { color: var(--ink-faint); font-size: 0.8rem; }
+.track { position: relative; height: 34px; background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat; }
+.band { position: absolute; top: 3px; bottom: 3px; background: var(--band); border-radius: 2px; }
+.start { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.mark { position: absolute; transform: translateX(-50%); line-height: 0; }
+.mark[data-never] { opacity: 0.5 !important; }
+.cell { text-align: right; font-size: var(--step--1); white-space: nowrap; }
+.cell[data-never] { color: var(--fail); font-weight: 600; }
+.cap { margin-top: var(--s4); color: var(--ink-faint); font-size: var(--step--1); max-width: var(--measure); }
+@media (max-width: 860px) {
+  .head { display: none; }
+  .row { grid-template-columns: 1fr repeat(3, auto); row-gap: var(--s2); }
+  .label { grid-column: 1 / -1; }
+  .track { grid-column: 1 / -1; }
+}

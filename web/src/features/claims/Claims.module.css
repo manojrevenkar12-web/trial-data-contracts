@@ -1,0 +1,11 @@
+.wrap { display: grid; gap: var(--s4); }
+.score { font-size: var(--step-1); }
+.list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); }
+.list li { display: grid; grid-template-columns: 1.5rem 1fr auto; gap: var(--s3); align-items: baseline; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); font-size: var(--step--1); }
+.list li:last-child { border-bottom: 0; }
+.icon { font-weight: 800; }
+.list li[data-passed="true"] .icon { color: var(--pass); }
+.list li[data-passed="false"] .icon { color: var(--fail); }
+.list li[data-passed="false"] .text { font-weight: 600; }
+.val { color: var(--ink-soft); white-space: nowrap; }
+.val small { color: var(--ink-faint); }

@@ -1,0 +1,19 @@
+# Data contract: participant status records from the EDC (electronic data capture) system.
+# A participant gets a new record each time their status changes; the latest record is the current state.
+id: edc_subjects
+version: 1.0.0
+feed: edc
+owner: Clinical data management
+grain: one row per participant status change
+primary_key: [STUDYID, SUBJID, DSDECOD]
+on_violation: quarantine_file
+columns:
+  STUDYID: {type: string, required: true, enum_from: studies}
+  SITEID:  {type: string, required: true, pattern: '^[A-Z]{2,3}[0-9]{3}$'}
+  SUBJID:  {type: string, required: true, pattern: '^[A-Z]{2}[0-9]{3}-[0-9]{5}$'}
+  RFICDTC: {type: date, required: true, format: '%Y-%m-%d'}
+  DSDECOD: {type: string, required: true, enum: [SCREENING, RANDOMIZED, SCREEN FAILURE]}
+  DSSTDTC: {type: date, required: true, format: '%Y-%m-%d'}
+  BRTHDTC: {type: date, required: true, format: '%Y-%m-%d', classification: direct_identifier, treatment: year_only}
+  SEX:     {type: string, required: true, enum: [F, M]}
+  COMMENT: {type: string, required: false, classification: free_text, treatment: scan_and_redact}

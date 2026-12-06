@@ -1,0 +1,54 @@
+seeds:
+  dev: [1, 2, 3, 4, 5]
+  heldout: [101, 102, 103, 104, 105]
+
+primary: platform
+questions_per_sample: 120
+
+base: &platform
+  mode: platform
+  contracts: true       # every delivery is checked against its data contract before it is loaded
+  quarantine: true      # a delivery that breaks its contract is held back, not loaded
+  dedup: true           # one row per subject: the latest delivery wins
+  site_map: true        # site codes are mapped through CTMS history to one stable site key
+  freshness: true       # stale country feeds are flagged and nowcast instead of read as a slowdown
+  pseudonymise: true    # birth dates cut to the year, free text scanned and redacted, before anything AI reads
+  doc_versions: true    # protocol amendments are ingested, versioned and extracted
+  incremental: true     # models process new rows only
+  grounding: true       # alert narratives may only state numbers present in their payload
+
+designs:
+  nightly_etl:          # today: load everything, full refresh, star join, planning sheet for targets
+    mode: etl
+    contracts: false
+    quarantine: false
+    dedup: false
+    site_map: false
+    freshness: false
+    pseudonymise: false
+    doc_versions: false
+    incremental: false
+    grounding: false
+  llm_alone:            # a model reads the raw feeds and protocol files each week and decides
+    mode: llm_raw
+    contracts: false
+    quarantine: false
+    dedup: false
+    site_map: false
+    freshness: false
+    pseudonymise: false
+    doc_versions: false
+    incremental: false
+    grounding: false
+  platform: *platform
+
+ablations:
+  platform_no_contracts: {contracts: false, quarantine: false}
+  platform_no_quarantine: {quarantine: false}
+  platform_no_dedup: {dedup: false}
+  platform_no_site_map: {site_map: false}
+  platform_no_freshness: {freshness: false}
+  platform_no_pseudonymise: {pseudonymise: false}
+  platform_no_doc_versions: {doc_versions: false}
+  platform_full_refresh: {incremental: false}
+  platform_no_grounding: {grounding: false}

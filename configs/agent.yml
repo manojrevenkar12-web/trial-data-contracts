@@ -1,0 +1,33 @@
+# How the early-warning agent decides, and the simulated behaviour of the language model and the people around it.
+# Model and people numbers are assumptions, not measurements; the README says so.
+alerts:
+  lpi_tolerance_days: 14      # a study is at risk when its projected last-patient-in date is two weeks past plan
+  site_stall_days: 42         # a site is stalled when it has randomised nobody for six weeks...
+  site_min_active_days: 56    # ...after being open at least eight weeks
+  start_day: 84               # alerts start once sites have ramped up (week 12)
+
+model:                        # simulated LLM behaviour
+  intent_error: 0.03          # a question mapped to the wrong governed metric
+  chunk_read_error: 0.03      # a retrieved protocol passage read wrongly
+  narrative_invention: 0.08   # a drafted alert narrative states a number that is not in its payload
+  raw_count_noise: 0.05       # model reading raw files: relative error of each count it makes
+  raw_dedup_notice: 0.35      # chance it notices duplicated rows in a batch of raw files
+  raw_dayfirst_read: 0.8      # chance it reads a day-first date correctly
+  raw_renamed_column: 0.9     # chance it still finds the randomisation date after a column rename
+  raw_rename_follow: 0.5      # chance it follows a site renamed in the CTMS file (old and new code are one site)
+  raw_latest_protocol: 0.7    # chance it uses the latest protocol version
+  tokens_per_raw_row: 26
+  tokens_per_governed_question: 1800
+  tokens_per_narrative: 900
+  eur_per_million_tokens: 3.0
+
+ops:
+  fix_lag_days: 7               # a detected problem is fixed by the supplier or a curator a week later
+  freshness_sla_days: 5         # a country feed with no accepted delivery for five days is stale
+  reconciliation_every_days: 28 # today: a monthly manual reconciliation...
+  reconciliation_catch: 0.4     # ...finds each open problem with this probability
+  investigation_catch: 0.25     # a false alert that gets investigated reveals its cause with this probability
+  manual_protocol_lag_days: 35  # today: the planning sheet is updated about five weeks after an amendment
+  analyst_hours: {reconciliation_per_study: 6, false_alert: 3, incident_triage: 2, question: 0.5, protocol_update: 1.5}
+  eur_per_analyst_hour: 75
+  eur_per_million_rows_scanned: 0.9   # warehouse compute, modelled from rows each model reads

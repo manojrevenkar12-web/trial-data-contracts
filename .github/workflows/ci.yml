@@ -1,0 +1,81 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest -q
+      - name: Every model renders and parses as Snowflake SQL
+        run: tdc snowflake-sql
+      - name: README and console data are generated from the reports
+        run: |
+          tdc report
+          git diff --exit-code README.md web/public/data/report.json
+      - run: tdc check
+
+  dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dbt]"
+      - name: Load one sample the way the platform does
+        run: tdc land --path artifacts/warehouse.duckdb
+      - name: dbt build (models and schema tests)
+        working-directory: warehouse
+        env:
+          TDC_DUCKDB: ../artifacts/warehouse.duckdb
+        run: dbt build --profiles-dir . --target duckdb
+
+  airflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "apache-airflow==3.3.2" pytest
+      - name: The DAG parses and is wired as designed
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+        run: pytest -q orchestration/tests
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npm test
+      - run: npm run build
