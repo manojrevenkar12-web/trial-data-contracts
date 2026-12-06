@@ -100,7 +100,8 @@ def designs_table(r: dict, names=("nightly_etl", "llm_alone", "platform")) -> st
                      f"{num(m(r, d, 'defects_detected'), 1)} of {num(m(r, d, 'defects'))}",
                      days(m(r, d, "days_to_detect")), num(m(r, d, "identifiers_exposed")),
                      num(m(r, d, "ungrounded_shown"), 1), num(m(r, d, "analyst_hours")), eur(m(r, d, "cost_eur"))])
-    return _table(["Design", "Wrong study alerts", "False site alerts", "Count error (mean)", "Count error (worst week)",
+    return _table(["Design", "Wrong study alerts", "False site alerts", "Count error (mean)",
+                   "Count error (worst week)",
                    "Days on a superseded protocol", "Questions answered right", "Problems found",
                    "Days to find", "Patient identifiers reaching AI", "Invented numbers shown", "Analyst hours",
                    "Cost (modelled)"], rows)
@@ -183,9 +184,11 @@ def shocks_md(split: str) -> str:
                  "duplicate_resend": f", {i.get('lookback')} days of files sent again",
                  "column_rename": f", {i.get('column')} becomes {i.get('to')}",
                  "new_country": f", {i.get('sites_per_study')} sites per study with codes like BR-001",
-                 "phi_free_text": f", written {'as site staff abbreviate' if i.get('style') == 'shorthand' else 'in full'}",
+                 "phi_free_text": ", written " + ("as site staff abbreviate" if i.get("style") == "shorthand"
+                                                  else "in full"),
                  "protocol_amendment": f", target to {i.get('target')}, worded "
-                                       f"{'as the extractor expects' if i.get('phrasing') == 'standard' else 'as narrative prose'}",
+                                       + ("as the extractor expects" if i.get("phrasing") == "standard"
+                                          else "as narrative prose"),
                  }.get(k, "")
         out.append(f"- day {when}: {INCIDENTS[k].lower()} ({where}){extra}")
     return "\n".join(out)
@@ -261,7 +264,8 @@ def _detect(r: dict, split: str) -> list[dict]:
         k = inc["kind"]
         if k in ("new_country", "protocol_amendment"):
             continue
-        row = {"kind": k, "label": INCIDENTS[k], "where": inc.get("country", ""), "start": inc.get("start", inc.get("day"))}
+        row = {"kind": k, "label": INCIDENTS[k], "where": inc.get("country", ""),
+               "start": inc.get("start", inc.get("day"))}
         for d in ("nightly_etl", "llm_alone", "platform"):
             vals = [s[d].get(f"detect_{k}") for s in r["per_seed"].values()]
             found = [v for v in vals if v is not None]
