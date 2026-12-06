@@ -176,7 +176,7 @@ def dev_vs_heldout(dev: dict, held: dict) -> str:
 def shocks_md(split: str) -> str:
     w = yaml.safe_load((CONFIG / "world.yml").read_text(encoding="utf-8"))
     out = []
-    for i in w["incidents"][split]:
+    for i in sorted(w["incidents"][split], key=lambda x: x.get("start", x.get("day", 0))):
         k = i["kind"]
         where = i.get("country", i.get("study"))
         when = i.get("start", i.get("day"))
@@ -238,7 +238,8 @@ def build() -> dict:
         "rows_ratio": num(m(r, "platform_full_refresh", "rows_scanned") / m(r, "platform", "rows_scanned"), 0),
         "contracts_wrong": num(p["platform_no_contracts.wrong_alerts"]["mean"], 1, True),
         "contracts_site": num(p["platform_no_contracts.false_site_alerts"]["mean"], 0, True),
-        "map_cmax": pct(m(r, "platform_no_site_map", "count_error_max_pct")),
+        "map_cmax": pct(m(dev, "platform_no_site_map", "count_error_max_pct")),
+        "map_cmax_full": pct(m(dev, "platform", "count_error_max_pct")),
         "docs_days": num(m(r, "platform_no_doc_versions", "wrong_protocol_days")),
         "fresh_site": num(p["platform_no_freshness.false_site_alerts"]["mean"], 0, True),
         "fresh_missed": num(p["platform_no_freshness.missed_site_alerts"]["mean"] if

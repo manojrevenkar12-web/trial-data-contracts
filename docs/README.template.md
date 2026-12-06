@@ -63,8 +63,8 @@ Each row turns one switch off and runs the same samples. Cells are the change ag
 
 - Without contracts, broken files load: {{contracts_wrong}} wrong study alerts and {{contracts_site}} false site
   alerts a sample.
-- Without the site-code map, a renamed country's history stops joining its sites; the worst week's count error is
-  {{map_cmax}}.
+- Without the site-code map, a renamed country's history stops joining its sites. The site rename is in the
+  development samples only; there the worst week's count error goes from {{map_cmax_full}} to {{map_cmax}}.
 - Without versioned protocol extraction, targets come from a planning sheet updated by hand weeks later:
   {{docs_days}} study-days a sample on a superseded protocol.
 - Incremental models read {{rows_ratio}}× fewer rows than rebuilding everything every run, with the same results.
